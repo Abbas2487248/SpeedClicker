@@ -120,6 +120,8 @@ gradlew.bat :app:lintDebug       # 静态检查
 - **不加网络权限**：应用没有 `INTERNET` 权限，无法联网，也不收集数据。
 - **回放节奏**：每一轮按绝对时间轴调度；暂停会把暂停时长从时间轴里扣掉，
   进程被系统冻结导致落后超过 250ms 时重新对表——两者都是为了避免「补点风暴」。
+- **屏幕尺寸**：每轮回放都重新读取当前显示尺寸（`WindowManager.currentWindowMetrics`），
+  所以旋转、分屏拖动、折叠屏展开后落点仍按比例正确，不需要重启回放。
 - **手势边界**：按 `GestureDescription` 的运行时上限切分（通常单手势 ≤60s、≤10 笔画）。
 - **前台服务**：API 34+ 使用 `specialUse` 类型并声明 `PROPERTY_SPECIAL_USE_FGS_SUBTYPE`，API 30–33 走无类型兼容路径。
 - **测试方法学**：`uiautomator dump` 会接管无障碍连接并把本应用的服务挤掉，因此稳定性脚本在回放期间
