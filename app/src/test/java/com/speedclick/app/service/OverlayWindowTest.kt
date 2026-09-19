@@ -128,6 +128,37 @@ class OverlayWindowTest {
     }
 
     @Test
+    fun `recording keeps using the size that is current for each touch`() {
+        send(OverlayService.ACTION_RECORD)
+        RecorderController.start(1080, 2400)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val capture = field("captureView") as? View
+        assertNotNull("capture layer must be added while recording", capture)
+
+        // The display changes size in the middle of the recording (rotation / resize); the second
+        // touch must be normalized against the new size instead of the one captured at start.
+        val t = SystemClock.uptimeMillis()
+        RecorderController.sizeProvider = { 1080 to 2400 }
+        capture!!.dispatchTouchEvent(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, 1080f, 1200f, 0))
+        capture.dispatchTouchEvent(MotionEvent.obtain(t, t + 20, MotionEvent.ACTION_UP, 1080f, 1200f, 0))
+
+        RecorderController.sizeProvider = { 2160 to 2400 }
+        capture.dispatchTouchEvent(MotionEvent.obtain(t, t + 40, MotionEvent.ACTION_DOWN, 1080f, 1200f, 0))
+        capture.dispatchTouchEvent(MotionEvent.obtain(t, t + 60, MotionEvent.ACTION_UP, 1080f, 1200f, 0))
+        RecorderController.sizeProvider = null
+
+        RecorderController.stop()
+        shadowOf(Looper.getMainLooper()).idle()
+        val macro = RecorderController.pendingMacro.value
+        assertNotNull(macro)
+        val downs = macro!!.events.filter { it.type == TouchEvent.EventType.DOWN }
+        assertEquals(2, downs.size)
+        assertEquals("first touch is relative to the start size", 1.0f, downs[0].x, 0.0001f)
+        assertEquals("second touch is relative to the new size", 0.5f, downs[1].x, 0.0001f)
+    }
+
+    @Test
     fun `confirming a single point picker returns the marker centre`() = runBlocking {
         val received = mutableListOf<List<Pt>?>()
         val scope = CoroutineScope(Dispatchers.Default)

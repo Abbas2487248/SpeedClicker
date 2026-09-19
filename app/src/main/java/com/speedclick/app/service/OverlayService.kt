@@ -100,6 +100,8 @@ class OverlayService : Service() {
             RecorderController.cancel()
         }
         createChannel()
+        // Recording samples must be normalized against the size that is current at that moment.
+        RecorderController.sizeProvider = { currentDisplaySize() }
         observePlayback()
         observeRecorder()
         observePendingMacro()
@@ -118,6 +120,7 @@ class OverlayService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        RecorderController.sizeProvider = null
         removeAllWindows()
         super.onDestroy()
     }
@@ -472,10 +475,18 @@ class OverlayService : Service() {
 
     private fun onRecordButton() {
         if (RecorderController.state.value.phase != RecorderController.Phase.READY) return
-        val size = Point()
+        val size = currentDisplaySize()
+        RecorderController.start(size.first, size.second)
+    }
+
+    /** Current display size in the active orientation (bounds update with rotation/resize). */
+    private fun currentDisplaySize(): Pair<Int, Int> {
+        val bounds = wm.currentWindowMetrics.bounds
+        if (bounds.width() > 0 && bounds.height() > 0) return bounds.width() to bounds.height()
+        val point = Point()
         @Suppress("DEPRECATION")
-        wm.defaultDisplay.getRealSize(size)
-        RecorderController.start(size.x, size.y)
+        wm.defaultDisplay.getRealSize(point)
+        return point.x to point.y
     }
 
     private fun onPauseButton() {
@@ -579,11 +590,9 @@ class OverlayService : Service() {
         pickerMode = mode
         pickerPoints.clear()
 
-        val size = Point()
-        @Suppress("DEPRECATION")
-        wm.defaultDisplay.getRealSize(size)
-        screenW = size.x.toFloat()
-        screenH = size.y.toFloat()
+        val size = currentDisplaySize()
+        screenW = size.first.toFloat()
+        screenH = size.second.toFloat()
 
         val root = FrameLayout(this).apply {
             setBackgroundColor(Color.argb(18, 0, 0, 0))
@@ -752,6 +761,13 @@ class OverlayService : Service() {
 
     private fun currentCenter(): Pt {
         val marker = pickerMarker ?: return Pt(0.5f, 0.5f)
+        // Re-read the size: the display can change while the picker is open (rotation/resize) and
+        // the stored point must be normalized against the size that is current right now.
+        val live = currentDisplaySize()
+        if (live.first > 0 && live.second > 0) {
+            screenW = live.first.toFloat()
+            screenH = live.second.toFloat()
+        }
         // Screen coordinates (window offset included) so the stored point matches the crosshair.
         val loc = IntArray(2)
         marker.getLocationOnScreen(loc)

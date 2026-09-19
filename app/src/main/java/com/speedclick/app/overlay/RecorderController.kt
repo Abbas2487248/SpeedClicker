@@ -28,6 +28,14 @@ object RecorderController {
     private var screenW = 0
     private var screenH = 0
 
+    /**
+     * Supplies the current display size. The overlay service points this at the live window
+     * metrics so a rotation/resize in the middle of a recording cannot shift every later point
+     * (the size captured at start would otherwise be reused for all of them).
+     */
+    @Volatile
+    var sizeProvider: (() -> Pair<Int, Int>)? = null
+
     fun ready() {
         resetInternals()
         _state.value = RecordState(Phase.READY)
@@ -100,6 +108,9 @@ object RecorderController {
         val xs = FloatArray(pointerCount) { event.getX(it) }
         val ys = FloatArray(pointerCount) { event.getY(it) }
 
+        val live = sizeProvider?.invoke()
+        val width = live?.first?.takeIf { it > 0 } ?: screenW
+        val height = live?.second?.takeIf { it > 0 } ?: screenH
         when (val outcome = TouchSampler.sample(
             elapsedMs = now,
             action = action,
@@ -107,8 +118,8 @@ object RecorderController {
             pointerIds = ids,
             xs = xs,
             ys = ys,
-            screenWidth = screenW,
-            screenHeight = screenH,
+            screenWidth = width,
+            screenHeight = height,
         )) {
             TouchSampler.Outcome.OverBudget -> stop()
             is TouchSampler.Outcome.Sampled -> events.addAll(outcome.events)
