@@ -22,6 +22,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 import java.io.File
 import java.io.FileOutputStream
 
@@ -51,23 +52,79 @@ class ScreenshotMatrixTest {
         activity.setContent { SpeedClickTheme { content() } }
         shadowOf(Looper.getMainLooper()).idle()
 
-        val width = metrics.widthPixels
-        val height = metrics.heightPixels
-        val root: View = activity.window.decorView
-        root.measure(
-            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
-        )
-        root.layout(0, 0, width, height)
-        shadowOf(Looper.getMainLooper()).idle()
-
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        root.draw(Canvas(bitmap))
+        val bitmap = render(activity.window.decorView, "$profile-$name")
         val dir = File("build/reports/screenshots").apply { mkdirs() }
         FileOutputStream(File(dir, "$profile-$name.png")).use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
         controller.pause().stop().destroy()
+    }
+
+    /**
+     * Compose dialogs live in their own window, so drawing the activity decor view produces a blank
+     * image. Capture the dialog window instead, and fail when a render ends up blank - that is how
+     * the dialog screenshots silently said nothing for a while.
+     */
+    private fun captureDialog(profile: String, name: String, content: @Composable () -> Unit) {
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val activity = controller.get()
+        activity.setContent { SpeedClickTheme { content() } }
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val dialog = requireNotNull(ShadowDialog.getLatestDialog()) { "no dialog was created for $name" }
+        val bitmap = render(dialog.window!!.decorView, "$profile-$name")
+        val dir = File("build/reports/screenshots").apply { mkdirs() }
+        FileOutputStream(File(dir, "$profile-$name.png")).use {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        dialog.dismiss()
+        controller.pause().stop().destroy()
+    }
+
+    /** Fails when a render is (nearly) a single colour, i.e. nothing was actually drawn. */
+    private fun render(root: View, label: String): Bitmap {
+        val width = metrics.widthPixels
+        val height = metrics.heightPixels
+        var bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        // Compose sometimes has not laid anything out on the first pass, which used to produce a
+        // silently blank screenshot; re-layout and draw again until something is actually there.
+        repeat(4) {
+            shadowOf(Looper.getMainLooper()).idle()
+            root.measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+            )
+            root.layout(0, 0, width, height)
+            shadowOf(Looper.getMainLooper()).idle()
+            bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            root.draw(Canvas(bitmap))
+            if (distinctColours(bitmap) >= 4) return bitmap
+        }
+        assertNotBlank(bitmap, label)
+        return bitmap
+    }
+
+    private fun distinctColours(bitmap: Bitmap): Int {
+        val seen = HashSet<Int>()
+        var y = 0
+        while (y < bitmap.height) {
+            var x = 0
+            while (x < bitmap.width) {
+                seen.add(bitmap.getPixel(x, y))
+                if (seen.size >= 4) return seen.size
+                x += 8
+            }
+            y += 8
+        }
+        return seen.size
+    }
+
+    private fun assertNotBlank(bitmap: Bitmap, label: String) {
+        val dir = File("build/reports/screenshots").apply { mkdirs() }
+        FileOutputStream(File(dir, "$label-BLANK.png")).use {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        throw AssertionError("render '$label' looks blank (distinct colours=${distinctColours(bitmap)})")
     }
 
     private fun viewModel(): MainViewModel =
@@ -120,7 +177,7 @@ class ScreenshotMatrixTest {
     @Test
     @Config(qualifiers = "w852dp-h393dp-440dpi")
     fun presetDialogLandscape() {
-        capture("l852x393", "preset-dialog") {
+        captureDialog("l852x393", "preset-dialog") {
             PresetDetailDialog(
                 config = PresetRepository.defaults.getValue(PresetConfig.PresetType.SWIPE),
                 onChange = {},
@@ -135,7 +192,7 @@ class ScreenshotMatrixTest {
     @Test
     @Config(qualifiers = "w393dp-h873dp-440dpi")
     fun presetDialogPortrait() {
-        capture("p393x873", "preset-dialog") {
+        captureDialog("p393x873", "preset-dialog") {
             PresetDetailDialog(
                 config = PresetRepository.defaults.getValue(PresetConfig.PresetType.SWIPE),
                 onChange = {},
@@ -155,6 +212,42 @@ class ScreenshotMatrixTest {
         capture("dark-p393x873", "settings") { SettingsScreen(vm) }
         capture("dark-p393x873", "presets") { PresetsScreen(vm) }
     }
+
+    /**
+     * The English strings are longer than the Chinese ones (e.g. "Display over other apps"), so the
+     * portrait and the short landscape profile are rendered in `en` to catch clipped labels.
+     */
+    @Test
+    @Config(qualifiers = "en-rUS-w393dp-h873dp-440dpi")
+    fun englishPortrait() = renderAll("en-p393x873")
+
+    @Test
+    @Config(qualifiers = "en-rUS-w852dp-h393dp-440dpi")
+    fun englishLandscape() = renderAll("en-l852x393")
+
+    @Test
+    @Config(qualifiers = "en-rUS-w393dp-h873dp-440dpi")
+    fun englishPresetDialog() {
+        captureDialog("en-p393x873", "preset-dialog") {
+            PresetDetailDialog(
+                config = PresetRepository.defaults.getValue(PresetConfig.PresetType.SWIPE),
+                onChange = {},
+                onAskPermission = {},
+                onPlay = {},
+                canPlay = true,
+                onDismiss = {},
+            )
+        }
+    }
+
+    /** The device screenshots are Chinese; pin `zh-rCN` here so both languages stay covered. */
+    @Test
+    @Config(qualifiers = "zh-rCN-w393dp-h873dp-440dpi")
+    fun chinesePortrait() = renderAll("zh-p393x873")
+
+    @Test
+    @Config(qualifiers = "zh-rCN-w852dp-h393dp-440dpi")
+    fun chineseLandscape() = renderAll("zh-l852x393")
 
     @Test
     @Config(qualifiers = "w393dp-h873dp-440dpi")
