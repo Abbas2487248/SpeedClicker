@@ -80,6 +80,7 @@ class OverlayService : Service() {
 
     private var pickerRoot: FrameLayout? = null
     private var pickerMarker: View? = null
+    private var pickerPanel: View? = null
     private var pickerCount: TextView? = null
     private var pickerLockBtn: View? = null
     private var pickerMode = PickerMode.POINT
@@ -573,6 +574,8 @@ class OverlayService : Service() {
     private fun showPicker(mode: PickerMode) {
         pickerRoot?.let { runCatching { wm.removeView(it) } }
         pickerRoot = null
+        pickerMarker = null
+        pickerPanel = null
         pickerMode = mode
         pickerPoints.clear()
 
@@ -617,6 +620,9 @@ class OverlayService : Service() {
                 MotionEvent.ACTION_DOWN -> {
                     lastX = ev.rawX
                     lastY = ev.rawY
+                    // On short screens the button panel can sit over the crosshair; fade it so the
+                    // user always sees the marker while dragging.
+                    pickerPanel?.alpha = 0.3f
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -628,6 +634,11 @@ class OverlayService : Service() {
                 }
                 MotionEvent.ACTION_UP -> {
                     v.performClick()
+                    pickerPanel?.alpha = 1f
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    pickerPanel?.alpha = 1f
                     true
                 }
                 else -> true
@@ -643,17 +654,22 @@ class OverlayService : Service() {
             Gravity.TOP or Gravity.CENTER_HORIZONTAL,
         ).apply { topMargin = dp(80) })
 
+        // Short screens (landscape phones ~360dp tall, split screen) would otherwise have the panel
+        // covering the crosshair that sits at the screen centre.
+        val density = resources.displayMetrics.density
+        val compact = screenH / density < 480f
+        val panelPad = if (compact) dp(6) else dp(10)
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(10), dp(10), dp(10), dp(10))
+            setPadding(panelPad, panelPad, panelPad, panelPad)
             background = OverlayViews.rounded(this@OverlayService, OverlayViews.PANEL, 24)
             elevation = dp(10).toFloat()
         }
         val count = TextView(this).apply {
             setTextColor(Color.WHITE)
-            textSize = 13f
+            textSize = if (compact) 11f else 13f
             gravity = Gravity.CENTER
-            setPadding(0, 0, 0, dp(8))
+            setPadding(0, 0, 0, if (compact) dp(4) else dp(8))
         }
         val lock = OverlayViews.labelButton(
             this,
@@ -694,7 +710,7 @@ class OverlayService : Service() {
         ) { cancelPicker() }
         val row2 = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(8), 0, 0)
+            setPadding(0, if (compact) dp(4) else dp(8), 0, 0)
         }
         row2.addView(confirm, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
             marginEnd = dp(4)
@@ -705,17 +721,21 @@ class OverlayService : Service() {
         bottom.addView(count)
         bottom.addView(row1)
         bottom.addView(row2)
+        if (compact) {
+            listOf(lock, reset, confirm, cancel).forEach { it.minimumHeight = dp(34) }
+        }
         root.addView(bottom, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
             FrameLayout.LayoutParams.WRAP_CONTENT,
             Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL,
         ).apply {
-            bottomMargin = dp(48)
+            bottomMargin = if (compact) dp(14) else dp(48)
             width = dp(300)
         })
 
         pickerCount = count
         pickerLockBtn = lock
+        pickerPanel = bottom
         pickerRoot = root
         runCatching { wm.addView(root, rootParams) }.onFailure { pickerRoot = null }
         root.post {
@@ -785,6 +805,7 @@ class OverlayService : Service() {
         pickerRoot?.let { runCatching { wm.removeView(it) } }
         pickerRoot = null
         pickerMarker = null
+        pickerPanel = null
         pickerCount = null
         pickerLockBtn = null
         PickerBus.submit(points)
@@ -817,6 +838,8 @@ class OverlayService : Service() {
         ballView = null
         controlPanel = null
         pickerRoot = null
+        pickerMarker = null
+        pickerPanel = null
     }
 
     private fun moveWindow(params: WindowManager.LayoutParams?, view: View?, dx: Int, dy: Int) {

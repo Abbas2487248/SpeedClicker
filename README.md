@@ -47,7 +47,8 @@ swipe). Delay, repeat count, interval and playback speed are adjustable at any t
 | ![overlay](docs/screenshots/ui/overlay-controlbar.png) | ![multi](docs/screenshots/ui/multi-running.png) | ![notif](docs/screenshots/ui/notif-shade.png) |
 
 更多截图 / More: `docs/screenshots/ui/`（界面与模拟器实测流程）、`docs/screenshots/overlay/`（悬浮层各状态渲染）、
-`docs/screenshots/compat/`（8 种屏幕比例 + 深色模式 + 大字体渲染矩阵）。
+`docs/screenshots/compat/`（8 种屏幕比例 + 深色模式 + 大字体渲染矩阵）、
+`docs/screenshots/res/`（同一设备切换 6 种分辨率/密度/比例的实机截图）。
 
 ## 系统要求 · Requirements
 
@@ -108,6 +109,9 @@ gradlew.bat :app:lintDebug       # 静态检查
 | Android 17 真机 · 连续 120s | 内存 60–62MB 稳定不涨，电池温度 33.1°C 不变 |
 | Android 17 真机 · 快速启停 5 轮 | 5/5 恢复，0 失败 0 ANR |
 | Android 12 模拟器 · 跨应用投递 | 31.7 秒内 355 次点击投递到另一个应用，投递率 100%，节拍 p50 90ms |
+| Android 12 模拟器 · 6 种分辨率/比例 | 1920×1080@280、1280×720@320、2400×1080@440、3200×1440@560、1024×600@240、2560×1600@320 全通过；拾取点与回放点误差 1–12px，每种配置 59–61 次派发 0 失败 |
+| Android 12 模拟器 · 跨分辨率回放 | 同一宏在 1920×1080 / 2400×1080 / 1280×720 下回放，落点 x 精确按 900→1125→600 缩放 |
+| Android 15 模拟器 · 3 档密度 | 240 / 280 / 440 dpi（1280×720dp / 1097×617dp / 698×393dp）各约 131 次/10 秒，0 重试 0 失败 |
 
 ## 设计要点 · Design notes
 
