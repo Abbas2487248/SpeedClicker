@@ -105,8 +105,11 @@ object RecorderController {
         }
         val pointerCount = event.pointerCount
         val ids = IntArray(pointerCount) { event.getPointerId(it) }
-        val xs = FloatArray(pointerCount) { event.getX(it) }
-        val ys = FloatArray(pointerCount) { event.getY(it) }
+        // Screen (raw) coordinates: the capture window can be inset - on ColorOS/Android 17 it
+        // starts below the status bar (141 px on a 560 dpi phone), and view-local coordinates would
+        // record every touch that much too high, so the replay landed 40 dp above the finger.
+        val xs = FloatArray(pointerCount) { event.getRawX(it) }
+        val ys = FloatArray(pointerCount) { event.getRawY(it) }
 
         val live = sizeProvider?.invoke()
         val width = live?.first?.takeIf { it > 0 } ?: screenW
