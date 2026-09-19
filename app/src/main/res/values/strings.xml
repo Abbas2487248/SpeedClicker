@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">极速连点</string>
+    <string name="accessibility_service_label">极速连点 · 无障碍服务</string>
+    <string name="accessibility_service_description">仅用于注入录制的点击与滑动手势，不读取屏幕内容。</string>
+
+    <string name="tab_home">首页</string>
+    <string name="tab_macros">宏</string>
+    <string name="tab_presets">预设</string>
+    <string name="tab_settings">设置</string>
+
+    <string name="home_title">使用前设置</string>
+    <string name="home_progress">已开启 %1$d/%2$d 项</string>
+    <string name="home_quick_start">快速开始</string>
+    <string name="home_action_presets">使用预设</string>
+    <string name="home_session">当前任务</string>
+    <string name="home_setup_hint">按下面顺序完成授权，即可开始使用</string>
+    <string name="home_ready_title">一切就绪</string>
+    <string name="home_ready_desc">可以开始录制宏或使用预设了</string>
+    <string name="perm_acc_name">无障碍服务</string>
+    <string name="perm_acc_desc">用于回放录制的点击和滑动</string>
+    <string name="perm_overlay_name">悬浮窗</string>
+    <string name="perm_overlay_desc">用于录制触摸与悬浮控制</string>
+    <string name="perm_notif_name">通知</string>
+    <string name="perm_notif_desc">显示运行状态和快捷控制</string>
+    <string name="perm_battery_name">电池优化</string>
+    <string name="perm_battery_desc">建议关闭，避免后台被系统停止</string>
+    <string name="granted">已开启</string>
+    <string name="grant">去开启</string>
+    <string name="home_tips_title">遇到无法开启的情况？</string>
+    <string name="tip_restricted">Android 13+ 侧载安装时，若无法开启无障碍服务：进入应用信息 → 右上角「允许受限设置」，再回来开启。</string>
+    <string name="tip_apm">Android 16/17 若开启「高级保护模式」，系统会禁用本应用的无障碍服务，请先在系统设置中关闭该模式。</string>
+    <string name="tip_restricted_title">Android 13+ 受限设置</string>
+    <string name="tip_apm_title">Android 16/17 高级保护模式</string>
+
+    <string name="macros_title">我的宏</string>
+    <string name="macros_empty">还没有录制宏，点右下角按钮开始录制</string>
+    <string name="action_record">录制宏</string>
+    <string name="action_play">播放</string>
+    <string name="rename_title">重命名</string>
+    <string name="action_export">导出</string>
+    <string name="delete">删除</string>
+    <string name="delete_confirm_title">删除宏</string>
+    <string name="delete_confirm_msg">确定删除「%1$s」？此操作不可恢复。</string>
+    <string name="save_title">保存宏</string>
+    <string name="name_hint">宏名称</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
+    <string name="play_options_title">播放选项</string>
+    <string name="play">播放</string>
+    <string name="close">关闭</string>
+    <string name="confirm">确认</string>
+    <string name="macro_default_name">宏 %1$s</string>
+
+    <string name="presets_title">系统预设</string>
+    <string name="presets_subtitle">拖动靶心拾取坐标，参数可随时调整</string>
+    <string name="settings_section_usage">使用</string>
+    <string name="settings_section_data">数据</string>
+    <string name="settings_section_about">关于</string>
+    <string name="preset_single_tap">单点连点</string>
+    <string name="preset_single_tap_desc">在固定位置高速连点</string>
+    <string name="preset_multi_tap">多点连点</string>
+    <string name="preset_multi_tap_desc">2–4 指同时点击</string>
+    <string name="preset_double_tap">双击</string>
+    <string name="preset_double_tap_desc">同一位置快速双击</string>
+    <string name="preset_long_press">长按</string>
+    <string name="preset_long_press_desc">按住指定时长</string>
+    <string name="preset_swipe">滑动</string>
+    <string name="preset_swipe_desc">两点之间直线滑动</string>
+    <string name="pick_points">拾取坐标</string>
+    <string name="points_none">未设置点位</string>
+    <string name="preset_params">参数</string>
+    <string name="preset_run">开始运行</string>
+    <string name="param_delay">延时启动（秒）</string>
+    <string name="param_repeat">循环次数（0=无限）</string>
+    <string name="param_interval">循环间隔（毫秒）</string>
+    <string name="param_speed_value">倍速：%1$s×</string>
+    <string name="param_hold">长按时长（毫秒）</string>
+    <string name="param_swipe_dur">滑动时长（毫秒）</string>
+
+    <string name="picker_hint">拖动靶心到目标位置</string>
+    <string name="picker_lock_point">锁定点位</string>
+    <string name="picker_reset">重设</string>
+
+    <string name="state_idle">空闲</string>
+    <string name="state_running">运行中</string>
+    <string name="state_paused">已暂停</string>
+    <string name="pause">暂停</string>
+    <string name="resume">继续</string>
+    <string name="stop">停止</string>
+    <string name="notif_channel_service">极速连点服务</string>
+    <string name="notif_recording_active">正在录制宏</string>
+    <string name="notif_recording_ready">录制准备就绪，点 ● 开始</string>
+    <string name="notif_macro_ready">宏已录制 · 点此保存</string>
+    <string name="fg_ball_desc">极速连点控制悬浮球</string>
+    <string name="record_status_ready">已就绪</string>
+    <string name="record_status_recording">录制中</string>
+    <string name="record_status_paused">已暂停</string>
+    <string name="playback_failed">无法开始回放，请先开启无障碍服务</string>
+    <string name="need_overlay_permission">需要先开启悬浮窗权限才能录制</string>
+    <string name="notif_playback_running">正在运行：%1$s</string>
+    <string name="notif_playback_paused">已暂停：%1$s</string>
+
+    <string name="settings_title">设置</string>
+    <string name="set_jitter">随机偏移</string>
+    <string name="set_jitter_desc">给点击位置加入随机偏移，更接近人工操作</string>
+    <string name="set_battery">电池优化</string>
+    <string name="set_battery_desc">已关闭优化，后台运行更稳定</string>
+    <string name="set_battery_guide">建议关闭优化，避免后台被系统停止</string>
+    <string name="set_language">语言跟随系统（中文 / English）</string>
+    <string name="set_export_all">导出全部宏</string>
+    <string name="set_import">导入宏</string>
+    <string name="set_about">关于</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_note">本应用免费、无广告、不联网、不收集数据。部分游戏反作弊系统可能检测自动点击；Android 16/17 的高级保护模式会禁用无障碍服务。</string>
+    <string name="export_success">已导出</string>
+    <string name="export_failed">导出失败</string>
+    <string name="import_failed">导入失败</string>
+
+    <plurals name="macros_count">
+        <item quantity="other">%1$d 个宏</item>
+    </plurals>
+    <plurals name="macro_event_count">
+        <item quantity="other">%1$d 个动作</item>
+    </plurals>
+    <plurals name="points_count">
+        <item quantity="other">已选 %1$d 个点位</item>
+    </plurals>
+    <plurals name="picker_need_points">
+        <item quantity="other">还需 %1$d 个点位</item>
+    </plurals>
+    <plurals name="imported_count">
+        <item quantity="other">已导入 %1$d 个宏</item>
+    </plurals>
+</resources>

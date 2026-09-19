@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Speed Click</string>
+    <string name="accessibility_service_label">Speed Click accessibility service</string>
+    <string name="accessibility_service_description">Used only to inject recorded tap and swipe gestures. It does not read screen content.</string>
+
+    <string name="tab_home">Home</string>
+    <string name="tab_macros">Macros</string>
+    <string name="tab_presets">Presets</string>
+    <string name="tab_settings">Settings</string>
+
+    <string name="home_title">Setup</string>
+    <string name="home_progress">Enabled %1$d/%2$d</string>
+    <string name="home_quick_start">Quick start</string>
+    <string name="home_action_presets">Use presets</string>
+    <string name="home_session">Current session</string>
+    <string name="home_setup_hint">Complete the permissions below to get started</string>
+    <string name="home_ready_title">All set</string>
+    <string name="home_ready_desc">You can now record macros or use presets</string>
+    <string name="perm_acc_name">Accessibility service</string>
+    <string name="perm_acc_desc">Required to replay recorded taps and swipes</string>
+    <string name="perm_overlay_name">Overlay</string>
+    <string name="perm_overlay_desc">Needed for touch recording and floating controls</string>
+    <string name="perm_notif_name">Notifications</string>
+    <string name="perm_notif_desc">Shows running state and quick controls</string>
+    <string name="perm_battery_name">Battery optimization</string>
+    <string name="perm_battery_desc">Recommended: keep the service running</string>
+    <string name="granted">Enabled</string>
+    <string name="grant">Enable</string>
+    <string name="home_tips_title">Having trouble enabling?</string>
+    <string name="tip_restricted">On Android 13+ sideloaded installs, if accessibility cannot be enabled: open App info → "Allow restricted settings", then try again.</string>
+    <string name="tip_apm">If "Advanced Protection Mode" is enabled (Android 16/17), the system blocks this app\'s accessibility service. Disable it in system settings first.</string>
+    <string name="tip_restricted_title">Android 13+ restricted settings</string>
+    <string name="tip_apm_title">Android 16/17 Advanced Protection</string>
+
+    <string name="macros_title">My macros</string>
+    <string name="macros_empty">No macros yet. Tap the button below to record one.</string>
+    <string name="action_record">Record macro</string>
+    <string name="action_play">Play</string>
+    <string name="rename_title">Rename</string>
+    <string name="action_export">Export</string>
+    <string name="delete">Delete</string>
+    <string name="delete_confirm_title">Delete macro</string>
+    <string name="delete_confirm_msg">Delete "%1$s"? This cannot be undone.</string>
+    <string name="save_title">Save macro</string>
+    <string name="name_hint">Macro name</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="play_options_title">Playback options</string>
+    <string name="play">Play</string>
+    <string name="close">Close</string>
+    <string name="confirm">Confirm</string>
+    <string name="macro_default_name">Macro %1$s</string>
+
+    <string name="presets_title">System presets</string>
+    <string name="presets_subtitle">Pick coordinates with the target marker and tune parameters anytime</string>
+    <string name="settings_section_usage">Usage</string>
+    <string name="settings_section_data">Data</string>
+    <string name="settings_section_about">About</string>
+    <string name="preset_single_tap">Single-point tap</string>
+    <string name="preset_single_tap_desc">Rapid taps at one position</string>
+    <string name="preset_multi_tap">Multi-point tap</string>
+    <string name="preset_multi_tap_desc">2–4 fingers tapping together</string>
+    <string name="preset_double_tap">Double tap</string>
+    <string name="preset_double_tap_desc">Quick double tap at one position</string>
+    <string name="preset_long_press">Long press</string>
+    <string name="preset_long_press_desc">Press and hold for a set duration</string>
+    <string name="preset_swipe">Swipe</string>
+    <string name="preset_swipe_desc">Swipe in a straight line between two points</string>
+    <string name="pick_points">Pick coordinates</string>
+    <string name="points_none">No points set</string>
+    <string name="preset_params">Parameters</string>
+    <string name="preset_run">Start</string>
+    <string name="param_delay">Start delay (seconds)</string>
+    <string name="param_repeat">Repeat count (0 = infinite)</string>
+    <string name="param_interval">Loop interval (ms)</string>
+    <string name="param_speed_value">Speed: %1$s×</string>
+    <string name="param_hold">Hold duration (ms)</string>
+    <string name="param_swipe_dur">Swipe duration (ms)</string>
+
+    <string name="picker_hint">Drag the target to the desired position</string>
+    <string name="picker_lock_point">Lock point</string>
+    <string name="picker_reset">Reset</string>
+
+    <string name="state_idle">Idle</string>
+    <string name="state_running">Running</string>
+    <string name="state_paused">Paused</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="stop">Stop</string>
+    <string name="notif_channel_service">Speed Click service</string>
+    <string name="notif_recording_active">Recording macro</string>
+    <string name="notif_recording_ready">Ready to record. Tap ● to start</string>
+    <string name="notif_macro_ready">Macro recorded · tap to save</string>
+    <string name="fg_ball_desc">Speed Click floating control</string>
+    <string name="record_status_ready">Ready</string>
+    <string name="record_status_recording">Recording</string>
+    <string name="record_status_paused">Paused</string>
+    <string name="playback_failed">Cannot start playback. Enable the accessibility service first.</string>
+    <string name="need_overlay_permission">Overlay permission is required to record</string>
+    <string name="notif_playback_running">Running: %1$s</string>
+    <string name="notif_playback_paused">Paused: %1$s</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="set_jitter">Random offset</string>
+    <string name="set_jitter_desc">Adds a random offset to taps for more human-like input</string>
+    <string name="set_battery">Battery optimization</string>
+    <string name="set_battery_desc">Optimization off · service stays alive</string>
+    <string name="set_battery_guide">Recommended: keep the service running</string>
+    <string name="set_language">Language follows the system (中文 / English)</string>
+    <string name="set_export_all">Export all macros</string>
+    <string name="set_import">Import macros</string>
+    <string name="set_about">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_note">This app is free, ad-free, offline and collects no data. Some anti-cheat systems may detect auto clicks; Advanced Protection Mode on Android 16/17 blocks accessibility services.</string>
+    <string name="export_success">Exported</string>
+    <string name="export_failed">Export failed</string>
+    <string name="import_failed">Import failed</string>
+
+    <plurals name="macros_count">
+        <item quantity="one">%1$d macro</item>
+        <item quantity="other">%1$d macros</item>
+    </plurals>
+    <plurals name="macro_event_count">
+        <item quantity="one">%1$d action</item>
+        <item quantity="other">%1$d actions</item>
+    </plurals>
+    <plurals name="points_count">
+        <item quantity="one">%1$d point selected</item>
+        <item quantity="other">%1$d points selected</item>
+    </plurals>
+    <plurals name="picker_need_points">
+        <item quantity="one">%1$d more point needed</item>
+        <item quantity="other">%1$d more points needed</item>
+    </plurals>
+    <plurals name="imported_count">
+        <item quantity="one">Imported %1$d macro</item>
+        <item quantity="other">Imported %1$d macros</item>
+    </plurals>
+</resources>
