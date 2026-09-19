@@ -111,12 +111,6 @@ object PlaybackEngine {
 
     private suspend fun runPlayback(spec: PlaybackSpec) {
         val service = awaitService()
-        val wm = service.getSystemService(WindowManager::class.java)
-        val metrics = DisplayMetrics()
-        @Suppress("DEPRECATION")
-        wm.defaultDisplay.getRealMetrics(metrics)
-        val width = metrics.widthPixels.toFloat()
-        val height = metrics.heightPixels.toFloat()
         val limits = GestureChunker.Limits(
             maxGestureDurationMs = GestureDescription.getMaxGestureDuration(),
             maxStrokeCount = GestureDescription.getMaxStrokeCount(),
@@ -127,6 +121,11 @@ object PlaybackEngine {
         var iter = 0
         while (true) {
             awaitWhilePaused()
+            // Re-read the display size every iteration: it can change mid-session (rotation, split
+            // screen, unfolding) and stale metrics would place every tap at the old scale.
+            val size = currentScreenSize(service)
+            val width = size.first
+            val height = size.second
             val chunks = GestureChunker.buildChunks(spec.events, width, height, spec.speed, limits, spec.jitterPx)
             for (chunk in chunks) {
                 awaitWhilePaused()
@@ -146,6 +145,22 @@ object PlaybackEngine {
             _state.update { it.copy(iteration = iter) }
             if (spec.repeat > 0 && iter >= spec.repeat) break
         }
+    }
+
+    /**
+     * Current display size in the active orientation. `getRealMetrics` on a service context can
+     * lag behind rotation changes, so the modern WindowMetrics API is preferred.
+     */
+    private fun currentScreenSize(service: ClickerAccessibilityService): Pair<Float, Float> {
+        val wm = service.getSystemService(WindowManager::class.java)
+        val bounds = wm.currentWindowMetrics.bounds
+        if (bounds.width() > 0 && bounds.height() > 0) {
+            return bounds.width().toFloat() to bounds.height().toFloat()
+        }
+        val metrics = DisplayMetrics()
+        @Suppress("DEPRECATION")
+        wm.defaultDisplay.getRealMetrics(metrics)
+        return metrics.widthPixels.toFloat() to metrics.heightPixels.toFloat()
     }
 
     private fun iterationSpan(spec: PlaybackSpec): Long {
