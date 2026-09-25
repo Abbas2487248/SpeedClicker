@@ -14,6 +14,7 @@ import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Point
 import android.graphics.drawable.RippleDrawable
+import android.util.Log
 import android.os.Build
 import android.os.IBinder
 import android.view.Gravity
@@ -818,6 +819,15 @@ class OverlayService : Service() {
     }
 
     private fun finishPicker(points: List<Pt>?) {
+        points?.forEachIndexed { index, p ->
+            val size = currentDisplaySize()
+            Log.d(
+                TAG,
+                "picker point[$index] nx=${p.x} ny=${p.y} " +
+                    "px=${(p.x * size.first).toInt()} py=${(p.y * size.second).toInt()} " +
+                    "screen=${size.first}x${size.second}",
+            )
+        }
         pickerRoot?.let { runCatching { wm.removeView(it) } }
         pickerRoot = null
         pickerMarker = null
@@ -902,6 +912,7 @@ class OverlayService : Service() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     companion object {
+        private const val TAG = "SpeedClick"
         const val ACTION_RECORD = "com.speedclick.app.overlay.RECORD"
         const val ACTION_CONTROL = "com.speedclick.app.overlay.CONTROL"
         const val ACTION_PICKER = "com.speedclick.app.overlay.PICKER"
