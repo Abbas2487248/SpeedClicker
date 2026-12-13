@@ -10,12 +10,12 @@ plugins {
 
 android {
     namespace = "com.speedclick.app"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.speedclick.app"
         minSdk = 30
-        targetSdk = 37
+        targetSdk = 36
         versionCode = 13
         versionName = "1.0.12"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -60,8 +60,6 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.all { test ->
-            // Robolectric fetches its android-all jar at test runtime; the mirror keeps
-            // that download fast on networks where Maven Central is slow.
             test.systemProperty(
                 "robolectric.dependency.repo.url",
                 "https://maven.aliyun.com/repository/public",
